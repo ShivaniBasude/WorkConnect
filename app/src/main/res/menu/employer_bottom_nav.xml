@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_employer_my_jobs"
+        android:icon="@drawable/ic_work"
+        android:title="@string/nav_my_jobs" />
+    <item
+        android:id="@+id/nav_employer_post_job"
+        android:icon="@drawable/ic_add_circle"
+        android:title="@string/nav_post_job" />
+    <item
+        android:id="@+id/nav_employer_profile"
+        android:icon="@drawable/ic_person"
+        android:title="@string/nav_profile" />
+</menu>

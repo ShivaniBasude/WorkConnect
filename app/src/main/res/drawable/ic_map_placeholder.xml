@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="300dp"
+    android:height="160dp"
+    android:viewportWidth="300"
+    android:viewportHeight="160">
+  <path
+      android:fillColor="#E3ECE9"
+      android:pathData="M0,0h300v160h-300z"/>
+  <!-- Roads / Grids -->
+  <path
+      android:strokeColor="#C5D7D5"
+      android:strokeWidth="4"
+      android:pathData="M0,40h300 M0,100h300 M0,140h300 M50,0v160 M140,0v160 M230,0v160 M0,20L100,160 M120,0L280,160"/>
+  <!-- Water / Park Area -->
+  <path
+      android:fillColor="#A9D6E5"
+      android:pathData="M160,80 Q200,60 250,90 T300,120 L300,160 L160,160 Z"/>
+  <!-- Central Pin -->
+  <path
+      android:fillColor="@color/accent_orange"
+      android:pathData="M150,55c-6.6,0 -12,5.4 -12,12c0,8.4 12,20 12,20s12,-11.6 12,-20C162,60.4 156.6,55 150,55zM150,71c-2.2,0 -4,-1.8 -4,-4s1.8,-4 4,-4s4,1.8 4,4S152.2,71 150,71z"/>
+</vector>

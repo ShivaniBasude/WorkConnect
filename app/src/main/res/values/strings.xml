@@ -1,0 +1,61 @@
+<resources>
+    <string name="app_name">WorkConnect</string>
+    <string name="tagline">Local jobs and skill matching</string>
+
+    <!-- Auth -->
+    <string name="login_title">Welcome Back</string>
+    <string name="login_subtitle">Sign in to find jobs or hire talent nearby</string>
+    <string name="email_or_phone">Email or Phone</string>
+    <string name="password">Password</string>
+    <string name="login_button">Sign In</string>
+    <string name="no_account">Don\'t have an account? Register</string>
+    <string name="register_title">Create Account</string>
+    <string name="register_subtitle">Join the local gig network</string>
+    <string name="full_name">Full Name</string>
+    <string name="phone_number">Phone Number</string>
+    <string name="email">Email Address</string>
+    <string name="role_selection">Select Your Role</string>
+    <string name="role_worker">Worker (Looking for jobs)</string>
+    <string name="role_employer">Employer (Looking to hire)</string>
+    <string name="register_button">Get Started</string>
+    <string name="already_have_account">Already registered? Sign In</string>
+
+    <!-- Navigation -->
+    <string name="nav_nearby_jobs">Jobs</string>
+    <string name="nav_my_jobs">My Jobs</string>
+    <string name="nav_post_job">Post Job</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Worker Screen -->
+    <string name="nearby_jobs_title">Jobs Near You</string>
+    <string name="search_hint">Search plumber, electrician, etc.</string>
+    <string name="apply_now">Apply for Job</string>
+    <string name="applied_success">Applied Successfully</string>
+    <string name="job_description_label">Job Description</string>
+    <string name="employer_details_label">Employer Details</string>
+    <string name="location_placeholder">Location &amp; Distance</string>
+    <string name="no_jobs_found">No jobs available in this area</string>
+    <string name="worker_profile_title">Worker Profile</string>
+    <string name="hourly_rate">Expected Hourly Rate (₹)</string>
+    <string name="availability_status">Available for Immediate Work</string>
+    <string name="use_my_location">Use My Location</string>
+    <string name="save_profile">Save Changes</string>
+    <string name="logout">Log Out</string>
+
+    <!-- Employer Screen -->
+    <string name="employer_jobs_title">My Posted Jobs</string>
+    <string name="post_new_job_title">Post a New Job</string>
+    <string name="job_title">Job Title</string>
+    <string name="required_skill">Required Skill</string>
+    <string name="job_description">Job Description</string>
+    <string name="budget_inr">Budget (₹)</string>
+    <string name="schedule_date">Scheduled Date</string>
+    <string name="schedule_time">Scheduled Time</string>
+    <string name="location_address">Job Location / Area</string>
+    <string name="pick_location">Pick Location</string>
+    <string name="post_job_button">Post Job</string>
+
+    <!-- Common -->
+    <string name="notifications">Notifications</string>
+    <string name="no_notifications">No new notifications</string>
+</resources>

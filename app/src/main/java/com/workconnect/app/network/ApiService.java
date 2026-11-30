@@ -75,6 +75,24 @@ public interface ApiService {
     @PUT("api/profiles/worker/{userId}")
     Call<WorkerProfile> updateWorkerProfile(@Path("userId") String userId, @Body WorkerProfile profile);
 
+    // --- LIFECYCLE & VERIFICATION ENDPOINTS ---
+    // TODO: Spring Boot JobLifecycleController (@PostMapping("/api/jobs/{id}/start-otp"))
+    @POST("api/jobs/{id}/start-otp")
+    Call<Void> verifyStartOtp(@Path("id") String jobId, @Query("otp") String otp);
+
+    // TODO: Spring Boot JobLifecycleController (@PostMapping("/api/jobs/{id}/complete-otp"))
+    @POST("api/jobs/{id}/complete-otp")
+    Call<Void> verifyCompleteOtp(@Path("id") String jobId, @Query("otp") String otp, @Query("materialCost") double materialCost);
+
+    // --- AI & SMART MATCHING ENDPOINTS ---
+    // TODO: Spring Boot AiMatchingController (@GetMapping("/api/ai/recommend-jobs"))
+    @GET("api/ai/recommend-jobs")
+    Call<List<Job>> getAiRecommendedJobs(@Query("workerId") String workerId);
+
+    // TODO: Spring Boot AiMatchingController (@GetMapping("/api/ai/recommend-applicants"))
+    @GET("api/ai/recommend-applicants/{jobId}")
+    Call<List<Applicant>> getAiRankedApplicants(@Path("jobId") String jobId);
+
     // --- NOTIFICATIONS ---
     // TODO: Spring Boot NotificationController (@GetMapping("/api/notifications"))
     @GET("api/notifications")

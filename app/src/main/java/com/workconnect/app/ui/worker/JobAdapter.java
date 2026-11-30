@@ -59,6 +59,7 @@ public class JobAdapter extends RecyclerView.Adapter<JobAdapter.JobViewHolder> {
 
     static class JobViewHolder extends RecyclerView.ViewHolder {
         private final TextView tvSkill;
+        private final TextView tvAiMatch;
         private final TextView tvStatus;
         private final TextView tvTitle;
         private final TextView tvEmployerName;
@@ -70,6 +71,7 @@ public class JobAdapter extends RecyclerView.Adapter<JobAdapter.JobViewHolder> {
         public JobViewHolder(@NonNull View itemView) {
             super(itemView);
             tvSkill = itemView.findViewById(R.id.tv_job_skill);
+            tvAiMatch = itemView.findViewById(R.id.tv_job_ai_match);
             tvStatus = itemView.findViewById(R.id.tv_job_status);
             tvTitle = itemView.findViewById(R.id.tv_job_title);
             tvEmployerName = itemView.findViewById(R.id.tv_employer_name);
@@ -82,6 +84,17 @@ public class JobAdapter extends RecyclerView.Adapter<JobAdapter.JobViewHolder> {
         public void bind(Job job, OnJobClickListener listener) {
             Context context = itemView.getContext();
             tvSkill.setText(job.getSkill());
+
+            if (tvAiMatch != null) {
+                int score = job.getAiMatchScore();
+                if (score > 0) {
+                    tvAiMatch.setVisibility(View.VISIBLE);
+                    tvAiMatch.setText("✦ " + score + "% AI Match");
+                } else {
+                    tvAiMatch.setVisibility(View.GONE);
+                }
+            }
+
             tvTitle.setText(job.getTitle());
             tvEmployerName.setText("Posted by " + job.getEmployerName());
             tvEmployerRating.setText(String.format(java.util.Locale.getDefault(), "%.1f", job.getEmployerRating()));
@@ -89,36 +102,42 @@ public class JobAdapter extends RecyclerView.Adapter<JobAdapter.JobViewHolder> {
             tvDistance.setText(String.format(java.util.Locale.getDefault(), "%.1f km", job.getDistanceKm()));
             tvSchedule.setText(job.getScheduledDateTime());
 
-            // Color-code Status Badge
+            // Color-code Status Badge with clean icons
             JobStatus status = job.getStatus() != null ? job.getStatus() : JobStatus.OPEN;
-            tvStatus.setText(status.name());
 
             int textColor;
             int bgColor;
+            String statusLabel;
             switch (status) {
                 case ASSIGNED:
+                    statusLabel = "● ASSIGNED";
                     textColor = ContextCompat.getColor(context, R.color.status_assigned);
                     bgColor = ContextCompat.getColor(context, R.color.status_assigned_bg);
                     break;
                 case IN_PROGRESS:
+                    statusLabel = "⏳ IN PROGRESS";
                     textColor = ContextCompat.getColor(context, R.color.status_in_progress);
                     bgColor = ContextCompat.getColor(context, R.color.status_in_progress_bg);
                     break;
                 case COMPLETED:
+                    statusLabel = "✓ COMPLETED";
                     textColor = ContextCompat.getColor(context, R.color.status_completed);
                     bgColor = ContextCompat.getColor(context, R.color.status_completed_bg);
                     break;
                 case CANCELLED:
+                    statusLabel = "✕ CANCELLED";
                     textColor = ContextCompat.getColor(context, R.color.status_cancelled);
                     bgColor = ContextCompat.getColor(context, R.color.status_cancelled_bg);
                     break;
                 case OPEN:
                 default:
+                    statusLabel = "● OPEN";
                     textColor = ContextCompat.getColor(context, R.color.status_open);
                     bgColor = ContextCompat.getColor(context, R.color.status_open_bg);
                     break;
             }
 
+            tvStatus.setText(statusLabel);
             tvStatus.setTextColor(textColor);
             tvStatus.setBackgroundTintList(ColorStateList.valueOf(bgColor));
 

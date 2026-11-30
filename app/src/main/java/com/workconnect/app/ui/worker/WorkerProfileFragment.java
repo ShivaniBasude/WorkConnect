@@ -11,10 +11,12 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.materialswitch.MaterialSwitch;
@@ -31,15 +33,33 @@ import java.util.Locale;
 
 public class WorkerProfileFragment extends Fragment {
 
-    private TextView tvName, tvRatingText, tvLocationCoords;
+    // Header Views
+    private TextView tvName, tvRatingText;
     private RatingBar ratingBar;
-    private MaterialSwitch switchAvailability;
-    private ChipGroup chipGroupSkills;
-    private TextInputEditText etRate;
-    private MaterialButton btnUseLocation, btnSaveProfile, btnLogout;
+    private MaterialButton btnEditProfile;
 
+    // Edit Mode Banner
+    private MaterialCardView cardEditBanner;
+
+    // View Mode Container & Views
+    private View layoutViewMode;
+    private TextView tvViewCompletedCount, tvViewRatingScore;
+    private TextView tvViewHourlyRate, tvViewAvailabilityStatus, tvViewLocation;
+    private ChipGroup chipGroupViewSkills;
+
+    // Edit Mode Container & Views
+    private View layoutEditMode;
+    private MaterialSwitch switchAvailability;
+    private TextInputEditText etRate;
+    private ChipGroup chipGroupSkills;
+    private TextView tvLocationCoords;
+    private MaterialButton btnUseLocation, btnCancelEdit, btnSaveProfile;
+
+    // Global
+    private MaterialButton btnLogout;
     private ProfileViewModel profileViewModel;
     private WorkerProfile currentProfile;
+    private boolean isEditMode = false;
 
     @Nullable
     @Override
@@ -54,19 +74,58 @@ public class WorkerProfileFragment extends Fragment {
         initViews(view);
         setupViewModel();
         setupListeners();
+        setEditMode(false);
     }
 
     private void initViews(View view) {
+        // Header
         tvName = view.findViewById(R.id.tv_profile_name);
         tvRatingText = view.findViewById(R.id.tv_profile_rating_text);
-        tvLocationCoords = view.findViewById(R.id.tv_location_coords);
         ratingBar = view.findViewById(R.id.rating_bar_worker);
+        btnEditProfile = view.findViewById(R.id.btn_edit_worker_profile);
+
+        // Edit Banner
+        cardEditBanner = view.findViewById(R.id.card_worker_edit_banner);
+
+        // View Mode
+        layoutViewMode = view.findViewById(R.id.layout_worker_view_mode);
+        tvViewCompletedCount = view.findViewById(R.id.tv_view_completed_count);
+        tvViewRatingScore = view.findViewById(R.id.tv_view_rating_score);
+        tvViewHourlyRate = view.findViewById(R.id.tv_view_hourly_rate);
+        tvViewAvailabilityStatus = view.findViewById(R.id.tv_view_availability_status);
+        tvViewLocation = view.findViewById(R.id.tv_view_location);
+        chipGroupViewSkills = view.findViewById(R.id.chip_group_view_skills);
+
+        // Edit Mode
+        layoutEditMode = view.findViewById(R.id.layout_worker_edit_mode);
         switchAvailability = view.findViewById(R.id.switch_availability);
-        chipGroupSkills = view.findViewById(R.id.chip_group_worker_skills);
         etRate = view.findViewById(R.id.et_profile_rate);
+        chipGroupSkills = view.findViewById(R.id.chip_group_worker_skills);
+        tvLocationCoords = view.findViewById(R.id.tv_location_coords);
         btnUseLocation = view.findViewById(R.id.btn_use_location);
+        btnCancelEdit = view.findViewById(R.id.btn_cancel_worker_edit);
         btnSaveProfile = view.findViewById(R.id.btn_save_profile);
+
+        // General
         btnLogout = view.findViewById(R.id.btn_profile_logout);
+    }
+
+    private void setEditMode(boolean enable) {
+        this.isEditMode = enable;
+
+        // Toggle edit mode banner and containers
+        if (cardEditBanner != null) {
+            cardEditBanner.setVisibility(enable ? View.VISIBLE : View.GONE);
+        }
+        if (layoutViewMode != null) {
+            layoutViewMode.setVisibility(enable ? View.GONE : View.VISIBLE);
+        }
+        if (layoutEditMode != null) {
+            layoutEditMode.setVisibility(enable ? View.VISIBLE : View.GONE);
+        }
+        if (btnEditProfile != null) {
+            btnEditProfile.setVisibility(enable ? View.GONE : View.VISIBLE);
+        }
     }
 
     private void setupViewModel() {
@@ -89,9 +148,61 @@ public class WorkerProfileFragment extends Fragment {
     }
 
     private void bindProfile(WorkerProfile profile) {
+        // Header
         tvName.setText(profile.getName());
         ratingBar.setRating(profile.getRating());
-        tvRatingText.setText(String.format(Locale.getDefault(), "%.2f / 5.0 (Verified)", profile.getRating()));
+        tvRatingText.setText(String.format(Locale.getDefault(), "%.2f / 5.0 (42 reviews)", profile.getRating()));
+
+        // View Mode Data
+        if (tvViewRatingScore != null) {
+            tvViewRatingScore.setText(String.format(Locale.getDefault(), "%.2f ★", profile.getRating()));
+        }
+        if (tvViewHourlyRate != null) {
+            tvViewHourlyRate.setText(String.format(Locale.getDefault(), "₹%.0f / hr", profile.getHourlyRate()));
+        }
+        if (tvViewAvailabilityStatus != null) {
+            if (profile.isAvailable()) {
+                tvViewAvailabilityStatus.setText("🟢 Available for Immediate Gigs");
+                tvViewAvailabilityStatus.setBackgroundTintList(ContextCompat.getColorStateList(requireContext(), R.color.status_completed_bg));
+                tvViewAvailabilityStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.status_completed));
+            } else {
+                tvViewAvailabilityStatus.setText("⚪ Currently Busy / Offline");
+                tvViewAvailabilityStatus.setBackgroundTintList(ContextCompat.getColorStateList(requireContext(), R.color.status_cancelled_bg));
+                tvViewAvailabilityStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.status_cancelled));
+            }
+        }
+        if (tvViewLocation != null) {
+            tvViewLocation.setText(String.format(Locale.getDefault(),
+                    "GPS: %.4f° N, %.4f° E (Koramangala, Bengaluru)",
+                    profile.getLatitude() != 0 ? profile.getLatitude() : 12.9352,
+                    profile.getLongitude() != 0 ? profile.getLongitude() : 77.6245));
+        }
+
+        // View Mode Skills (Populate clean read-only chips)
+        if (chipGroupViewSkills != null) {
+            chipGroupViewSkills.removeAllViews();
+            List<String> skills = profile.getSkills();
+            if (skills != null && !skills.isEmpty()) {
+                for (String skill : skills) {
+                    Chip chip = new Chip(requireContext());
+                    chip.setText(skill);
+                    chip.setCheckable(false);
+                    chip.setClickable(false);
+                    chip.setFocusable(false);
+                    chip.setChipBackgroundColorResource(R.color.primary_container);
+                    chip.setTextColor(ContextCompat.getColor(requireContext(), R.color.primary));
+                    chipGroupViewSkills.addView(chip);
+                }
+            } else {
+                Chip chip = new Chip(requireContext());
+                chip.setText("No skills selected");
+                chip.setCheckable(false);
+                chip.setClickable(false);
+                chipGroupViewSkills.addView(chip);
+            }
+        }
+
+        // Edit Mode Form Data
         etRate.setText(String.format(Locale.getDefault(), "%.0f", profile.getHourlyRate()));
         switchAvailability.setChecked(profile.isAvailable());
 
@@ -101,7 +212,7 @@ public class WorkerProfileFragment extends Fragment {
                     profile.getLatitude(), profile.getLongitude()));
         }
 
-        // Set skill chips
+        // Edit Mode Skill chips selection
         List<String> skills = profile.getSkills();
         for (int i = 0; i < chipGroupSkills.getChildCount(); i++) {
             View child = chipGroupSkills.getChildAt(i);
@@ -113,6 +224,23 @@ public class WorkerProfileFragment extends Fragment {
     }
 
     private void setupListeners() {
+        if (btnEditProfile != null) {
+            btnEditProfile.setOnClickListener(v -> {
+                setEditMode(true);
+                Toast.makeText(requireContext(), "Edit mode active — modify details below", Toast.LENGTH_SHORT).show();
+            });
+        }
+
+        if (btnCancelEdit != null) {
+            btnCancelEdit.setOnClickListener(v -> {
+                if (currentProfile != null) {
+                    bindProfile(currentProfile);
+                }
+                setEditMode(false);
+                Toast.makeText(requireContext(), "Edits cancelled", Toast.LENGTH_SHORT).show();
+            });
+        }
+
         btnUseLocation.setOnClickListener(v -> {
             // Mock Location fetch
             double mockLat = 12.9352;
@@ -147,6 +275,7 @@ public class WorkerProfileFragment extends Fragment {
             currentProfile.setSkills(selectedSkills);
 
             profileViewModel.updateProfile(currentProfile);
+            setEditMode(false);
         });
 
         btnLogout.setOnClickListener(v -> {

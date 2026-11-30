@@ -9,17 +9,26 @@ public class User implements Serializable {
     private String phone;
     private String role; // "WORKER" or "EMPLOYER"
     private String token;
+    private String password;
 
     public User() {}
 
     public User(String id, String name, String email, String phone, String role, String token) {
+        this(id, name, email, phone, role, token, "pass1234");
+    }
+
+    public User(String id, String name, String email, String phone, String role, String token, String password) {
         this.id = id;
         this.name = name;
         this.email = email;
         this.phone = phone;
         this.role = role;
         this.token = token;
+        this.password = password;
     }
+
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
 
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }

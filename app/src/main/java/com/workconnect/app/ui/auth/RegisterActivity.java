@@ -13,7 +13,10 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.workconnect.app.R;
+import com.workconnect.app.data.MockData;
 import com.workconnect.app.data.SessionManager;
+import com.workconnect.app.model.User;
+import com.workconnect.app.model.WorkerProfile;
 import com.workconnect.app.ui.employer.EmployerMainActivity;
 import com.workconnect.app.ui.worker.WorkerMainActivity;
 
@@ -95,13 +98,34 @@ public class RegisterActivity extends AppCompatActivity {
             String fakeToken = "mock_token_" + System.currentTimeMillis();
             String fakeUserId = "usr_" + System.currentTimeMillis();
 
+            // Register in MockData credentials registry with hashed password
+            String hashedPassword = com.workconnect.app.util.PasswordHasher.hashPassword(password);
+            User newUser = new User(fakeUserId, name, email, phone, selectedRole, fakeToken, hashedPassword);
+            MockData.registerUser(newUser);
+
+            // If registered as worker, also initialize their WorkerProfile
+            if ("WORKER".equalsIgnoreCase(selectedRole)) {
+                MockData.updateWorkerProfile(new WorkerProfile(
+                        "wp_" + System.currentTimeMillis(),
+                        fakeUserId,
+                        name,
+                        new java.util.ArrayList<>(java.util.Arrays.asList("Electrician", "Plumber")),
+                        5.0f,
+                        350.0,
+                        true,
+                        12.9352,
+                        77.6245
+                ));
+            }
+
             // Persist session
             SessionManager.getInstance(this).createLoginSession(
                     fakeToken,
                     selectedRole,
                     fakeUserId,
                     name,
-                    email
+                    email,
+                    phone
             );
 
             Toast.makeText(this, "Account created as " + selectedRole, Toast.LENGTH_SHORT).show();

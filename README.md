@@ -1,97 +1,150 @@
 # WorkConnect - Local Gig & Skill Matching Android App
 
-WorkConnect is a modern Android application built in **Java** and designed with **Material 3 Components** for local gig workers (electricians, plumbers, carpenters, drivers, AC technicians) and employers.
+WorkConnect is an Android application built in **Java** and designed with **Material 3 Components**. It connects local blue-collar and gig workers (electricians, plumbers, carpenters, drivers, painters, AC technicians) with local employers and households.
 
 ---
 
-## 📱 Implemented Screens
+## 🌟 Overview & Key Highlights
 
-### 1. Authentication Flow (`ui.auth`)
-- **`SplashActivity`**: Full-screen brand splash screen. Checks `SessionManager` and auto-navigates either to the role home screen if a login session exists or to `LoginActivity`.
-- **`LoginActivity`**: Sign-in with email/phone and password, role selector, quick "Demo Worker" and "Demo Employer" test login buttons, and link to register.
-- **`RegisterActivity`**: Account registration (Name, Phone, Email, Password, Role selector for Worker or Employer).
-
-### 2. Worker Flow (`ui.worker`)
-- **`WorkerMainActivity`**: Hosts bottom navigation with 3 tabs:
-  - **`NearbyJobsFragment`**: Real-time list of available nearby jobs with search bar, horizontal category filter chips (Electrician, Plumber, Driver, etc.), status badges, budget (₹), distance (km), and empty-state view.
-  - **`JobDetailActivity`**: Full job info, employer name and rating, mock map area card, address, estimated payout, and an interactive "Apply" button that displays progress and updates state to "Applied".
-  - **`MyJobsFragment`**: Filterable list (Applied, Assigned, Completed) of jobs assigned to or applied by the worker.
-  - **`WorkerProfileFragment`**: Profile header with rating stars, multi-select skill chips, expected hourly rate (₹), availability toggle switch, "Use My Location" GPS button, and Save/Logout buttons.
-
-### 3. Employer Flow (`ui.employer`)
-- **`EmployerMainActivity`**: Hosts bottom navigation with 3 tabs:
-  - **`EmployerJobsFragment`**: Summary metrics (active jobs, total posted) and a list of posted jobs with status badges (`OPEN`, `ASSIGNED`, `IN_PROGRESS`, `COMPLETED`).
-  - **`PostJobFragment`**: Form to post a new job with title, skill dropdown, description, budget (₹), date picker dialog, time picker dialog, location picker, and form validation.
-  - **`EmployerProfileFragment`**: Employer account details, verified badge, rating, and logout.
-
-### 4. Shared Common Screens (`ui.common`)
-- **`NotificationsActivity`**: List of notifications (job alerts, application status, payment confirmations) reachable via the bell icon on both Worker and Employer toolbars.
+- **Platform**: Android (Min SDK 24, Target SDK 34)
+- **Language**: Java 17
+- **UI Framework**: Android Material 3 Design Components (Material Design Cards, Extended FABs, Bottom Navigation, Chips, Dialogs)
+- **Local Persistence**: Embedded **SQLite Database** (`workconnect.db`) with full lifecycle persistence.
+- **Security & Privacy**:
+  - **Salted SHA-256 Password Hashing**: User credentials are protected using cryptographic salting and SHA-256 hashing.
+  - **Role-based Authentication**: Strict credential and role validation preventing unauthorized access.
+  - **Local App-Private Storage**: Database stored exclusively within the sandboxed application directory (`/data/data/com.workconnect.app/databases/`).
 
 ---
 
-## 🗂️ Project Architecture & Structure
+## 🚀 Key Features
+
+### 1. 🤖 AI & Smart Matching Engine (`com.workconnect.app.ai`)
+- **Weighted Multi-Factor Scoring Engine**:
+  $$\text{Match Score} = (0.40 \times \text{SkillAffinity}) + (0.30 \times \text{ProximityDecay}) + (0.20 \times \text{Rating}) + (0.10 \times \text{Availability})$$
+- **Explainable AI Badges**:
+  - Highlights compatibility directly on job and candidate cards (e.g., `✦ 98% AI Match`).
+  - Provides natural language matching rationale (e.g., *"Top Candidate: 1.2km away, 4.9★, Certified Electrician"*).
+- **Intelligent Ranking**: Nearby jobs and applicants are ranked dynamically by match score.
+
+### 2. 🔒 Job Lifecycle & Proof of Work
+- **Start OTP Verification**:
+  - A secure 4-digit OTP generated on the employer side upon hiring.
+  - The worker enters this OTP upon arrival at the job location to officially transition the job from `ASSIGNED` to `IN_PROGRESS`.
+- **Proof of Work Submission**:
+  - Interactive toggles for Before-repair and After-repair photo proof attachments.
+  - Material/parts cost reimbursement input added on top of the base budget.
+  - Worker submits the completed work directly through the app.
+- **Payment Release & Review**:
+  - Employer inspects the submitted work and clicks **"Verify Work & Release Payment"** to conclude the job (`COMPLETED`).
+  - Seamless redirection to the 5-star rating and review screen.
+
+### 3. 👤 Role-Based Profiles with Edit Mode
+- **Worker Profile**:
+  - View mode displays rating, contact info, hourly rate, skills, and GPS coordinates.
+  - Dedicated **Edit Mode** (with clear UI indicators) allowing workers to update hourly rates, add/remove skill chips, and toggle real-time availability.
+- **Employer Profile**:
+  - Displays verified employer badge, contact details, rating, and posting stats.
+  - Clean separation between view and edit modes.
+
+---
+
+## 📱 Application Flow & Architecture
 
 ```
 com.workconnect.app
+├── ai
+│   └── SmartMatchingEngine.java     # Multi-factor candidate/job matching algorithm
 ├── data
-│   ├── MockData.java            # Seeded mock data for jobs, applicants, profile, notifications
-│   └── SessionManager.java      # SharedPreferences session store (fake JWT, role, user info)
+│   ├── db
+│   │   └── AppDatabaseHelper.java   # SQLite Database helper (Users, Jobs, Applicants tables)
+│   ├── MockData.java                # Central data repository connecting SQLite with in-memory caching
+│   └── SessionManager.java          # SharedPreferences session store (JWT token, user role, profile)
 ├── model
-│   ├── Applicant.java           # Job applicant data model
-│   ├── Job.java                 # Job entity model
-│   ├── JobStatus.java           # Status enum (OPEN, ASSIGNED, IN_PROGRESS, COMPLETED, CANCELLED)
-│   ├── Notification.java        # Notification item model
-│   ├── User.java                # User credentials & session model
-│   └── WorkerProfile.java       # Worker skills, rate, rating, and GPS coordinates
+│   ├── Applicant.java               # Candidate model with AI score and application time
+│   ├── Job.java                     # Job model with status, Start OTP, proof photos, budget
+│   ├── JobStatus.java               # Enum: OPEN, ASSIGNED, IN_PROGRESS, COMPLETED, CANCELLED
+│   ├── Notification.java            # Notification model
+│   ├── User.java                    # User model with salted password hash
+│   └── WorkerProfile.java           # Worker skills, rate, rating, and location
 ├── network
-│   ├── ApiClient.java           # Retrofit client with OkHttp and JWT AuthInterceptor
-│   ├── ApiService.java          # REST API endpoints skeleton
-│   └── AuthInterceptor.java     # Attaches JWT Bearer token from SessionManager
+│   ├── ApiClient.java               # Retrofit REST client setup
+│   ├── ApiService.java              # API service interface definitions
+│   └── AuthInterceptor.java         # Interceptor attaching Bearer tokens
 ├── ui
 │   ├── auth
-│   │   ├── LoginActivity.java
-│   │   ├── RegisterActivity.java
-│   │   └── SplashActivity.java
+│   │   ├── LoginActivity.java       # Credential validation and role selection
+│   │   ├── RegisterActivity.java    # Registration with salted password hashing
+│   │   └── SplashActivity.java      # Branded animated splash & session router
 │   ├── common
 │   │   ├── NotificationAdapter.java
-│   │   └── NotificationsActivity.java
+│   │   ├── NotificationsActivity.java
+│   │   └── RatingActivity.java      # Star rating and feedback review dialog
 │   ├── employer
-│   │   ├── EmployerJobsFragment.java
-│   │   ├── EmployerMainActivity.java
-│   │   ├── EmployerProfileFragment.java
-│   │   └── PostJobFragment.java
+│   │   ├── ApplicantAdapter.java    # Candidate cards with AI score badge & hire button
+│   │   ├── ApplicantsActivity.java # View and hire applicants for posted jobs
+│   │   ├── EmployerJobsFragment.java# Active, assigned, and completed employer jobs
+│   │   ├── EmployerMainActivity.java# Employer bottom navigation controller
+│   │   ├── EmployerProfileFragment.java # Profile with separate view/edit modes
+│   │   └── PostJobFragment.java     # Post new job with validation & date/time pickers
 │   └── worker
-│       ├── JobAdapter.java
-│       ├── JobDetailActivity.java
-│       ├── MyJobsFragment.java
-│       ├── NearbyJobsFragment.java
-│       ├── WorkerMainActivity.java
-│       └── WorkerProfileFragment.java
+│       ├── JobAdapter.java          # Job feed item adapter
+│       ├── JobDetailActivity.java   # Lifecycle management (Start OTP, proof photos, payment request)
+│       ├── MyJobsFragment.java      # Filterable tabs: Applied, Assigned, Completed
+│       ├── NearbyJobsFragment.java  # Nearby open jobs with search & category filters
+│       ├── WorkerMainActivity.java  # Worker bottom navigation controller
+│       └── WorkerProfileFragment.java # Worker profile with view/edit toggle
+├── util
+│   └── PasswordHasher.java          # Salted SHA-256 cryptographic password hashing
 └── viewmodel
-    ├── JobViewModel.java        # LiveData for nearby jobs, my jobs, posting, applying
-    └── ProfileViewModel.java    # LiveData for worker profile state & updates
+    ├── JobViewModel.java            # LiveData for jobs and lifecycle events
+    └── ProfileViewModel.java        # LiveData for worker profile state
 ```
 
 ---
 
-## 🔌 Spring Boot Backend Integration Points (`TODO`)
+## 🔑 Default Test Accounts
 
-The network skeleton is ready for wiring to a Spring Boot REST API. Locations marked with `TODO`:
+You can register any new account on the registration page or use the pre-configured accounts below:
 
-1. **`ApiService.java`**:
-   - `POST /api/auth/login` → Authenticates user and returns JWT token + user details.
-   - `POST /api/auth/register` → Registers new worker or employer.
-   - `GET /api/jobs/nearby` → Queries jobs filtered by latitude, longitude, radius, and skill.
-   - `GET /api/jobs/my` → Retrieves authenticated user's jobs.
-   - `GET /api/jobs/{id}` → Retrieves detailed job data.
-   - `POST /api/jobs` → Creates a new job posting.
-   - `POST /api/jobs/{id}/apply` → Submits a worker application for a job.
-   - `GET /api/profiles/worker/{userId}` → Fetches worker profile details.
-   - `PUT /api/profiles/worker/{userId}` → Updates worker profile (skills, hourly rate, availability).
-   - `GET /api/notifications` → Fetches notifications for the authenticated user.
+| Role | Email / Phone | Password | Notes |
+|------|---------------|----------|-------|
+| **Worker** | `ramesh@example.com` / `9876543210` | `pass1234` | Electrician & AC Technician profile with active assignments |
+| **Employer** | `ananya@example.com` / `9811122334` | `pass1234` | Verified employer with open and completed jobs |
 
-2. **`ApiClient.java`**:
-   - Update `BASE_URL = "http://10.0.2.2:8080/"` to your production server URL or keep `10.0.2.2` for testing with a local Spring Boot server in the Android emulator.
+*(Note: Passwords are automatically hashed upon storage using unique salt values and verified with SHA-256.)*
 
-3. **`JobViewModel.java` & `ProfileViewModel.java`**:
-   - Replace the `MockData.*` fallback calls with asynchronous `ApiClient.getApiService(context).*` Retrofit calls.
+---
+
+## 🛠️ Build and Setup Instructions
+
+### Prerequisites
+- **Android Studio** Hedgehog (2023.1.1) or newer
+- **JDK**: Java 17
+- **Android SDK**: API 34 (UpsideDownCake)
+
+### Running the App
+1. Clone the repository:
+   ```bash
+   git clone <repository_url>
+   cd WorkConnect
+   ```
+2. Open the project in Android Studio.
+3. Allow Gradle to sync dependencies.
+4. Run on an Android Emulator or physical device (API 24+):
+   ```bash
+   ./gradlew assembleDebug
+   ```
+   The APK will be generated at:
+   `app/build/outputs/apk/debug/app-debug.apk`
+
+---
+
+## 🎓 Academic Project Summary
+
+This project was developed as a comprehensive mobile computing application demonstrating:
+1. **Model-View-ViewModel (MVVM) and Component Architecture**
+2. **Local SQLite Persistence & Relational Schema Design**
+3. **Applied Cryptography (Salted SHA-256 Password Hashing)**
+4. **Custom Algorithmic Matching (Multi-Factor Weighted Proximity & Skill Scoring)**
+5. **Modern Material Design 3 Guidelines & Android UI Best Practices**

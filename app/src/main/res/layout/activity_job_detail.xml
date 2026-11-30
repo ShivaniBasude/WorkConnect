@@ -53,6 +53,22 @@
                     android:textStyle="bold"
                     tools:text="Electrician" />
 
+                <TextView
+                    android:id="@+id/tv_detail_ai_chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/badge_background"
+                    android:backgroundTint="#EDE7F6"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp"
+                    android:textColor="#512DA8"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    tools:text="✦ 98% AI Match" />
+
                 <View
                     android:layout_width="0dp"
                     android:layout_height="1dp"
@@ -85,11 +101,48 @@
                 android:textStyle="bold"
                 tools:text="Fix Ceiling Fan &amp; Switchboard Wiring" />
 
+            <!-- AI Insight Banner -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_ai_insight"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="#D1C4E9"
+                app:cardBackgroundColor="#F3E5F5">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="✦ AI Smart Matching Insight"
+                        android:textColor="#4A148C"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_detail_ai_reason"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:textColor="#311B92"
+                        android:textSize="13sp"
+                        tools:text="Top AI Match: Exact skill match (Electrician) &amp; 1.2km away" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
             <!-- Metrics Card (Budget, Distance, Time) -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="14dp"
                 app:cardCornerRadius="12dp"
                 app:cardElevation="1dp"
                 app:strokeWidth="1dp"
@@ -103,7 +156,6 @@
                     android:padding="16dp"
                     android:weightSum="3">
 
-                    <!-- Budget -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -114,7 +166,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="BUDGET"
+                            android:text="BASE BUDGET"
                             android:textColor="@color/text_tertiary"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -135,7 +187,6 @@
                         android:layout_height="match_parent"
                         android:background="@color/divider" />
 
-                    <!-- Distance -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -167,7 +218,6 @@
                         android:layout_height="match_parent"
                         android:background="@color/divider" />
 
-                    <!-- Schedule -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -201,7 +251,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="18dp"
                 android:text="@string/job_description_label"
                 android:textColor="@color/text_primary"
                 android:textSize="15sp"
@@ -225,14 +275,267 @@
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp"
                     android:lineSpacingExtra="4dp"
-                    tools:text="Ceiling fan in bedroom is making humming noise and 2 switches on the main switchboard are sparking. Need an experienced electrician with testing tools." />
+                    tools:text="Ceiling fan in bedroom is making humming noise and 2 switches on the main switchboard are sparking." />
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Milestone Celebration Card (Animated on OTP verification & completion) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_milestone_celebration"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:visibility="gone"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="4dp"
+                app:strokeWidth="1.5dp"
+                app:strokeColor="@color/status_completed"
+                app:cardBackgroundColor="@color/status_completed_bg">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:padding="16dp">
+
+                    <ImageView
+                        android:id="@+id/iv_celebration_icon"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:src="@drawable/ic_check_circle"
+                        app:tint="@color/status_completed"
+                        android:contentDescription="Celebration" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="14dp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tv_celebration_title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="🎉 Arrival Verified &amp; Work Started!"
+                            android:textColor="@color/status_completed"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_celebration_subtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Start OTP confirmed. You can now capture proof photos."
+                            android:textColor="@color/text_primary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- JOB LIFECYCLE & PROOF OF WORK SECTION -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_job_lifecycle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="2dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/primary_light"
+                app:cardBackgroundColor="@color/surface">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🔒 Job Lifecycle &amp; Verification"
+                        android:textColor="@color/primary"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <!-- Step 1: Start OTP (Visible when ASSIGNED) -->
+                    <LinearLayout
+                        android:id="@+id/layout_lifecycle_start"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Arrived at job site? Ask employer for the 4-digit Start OTP to begin work (Demo OTP: 4821):"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="13sp" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+
+                            <com.google.android.material.textfield.TextInputLayout
+                                android:id="@+id/til_start_otp"
+                                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:hint="Start OTP">
+
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/et_start_otp"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:inputType="number"
+                                    android:maxLength="4" />
+                            </com.google.android.material.textfield.TextInputLayout>
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btn_verify_start_otp"
+                                android:layout_width="wrap_content"
+                                android:layout_height="52dp"
+                                android:layout_marginStart="10dp"
+                                android:text="Start Work"
+                                app:cornerRadius="8dp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Step 2: Proof of Work & Completion OTP (Visible when IN_PROGRESS) -->
+                    <LinearLayout
+                        android:id="@+id/layout_lifecycle_in_progress"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Work In Progress. Submit Proof Photos &amp; Material Bills:"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="13sp" />
+
+                        <!-- Photo Proof Upload Buttons -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btn_toggle_before_photo"
+                                style="@style/Widget.Material3.Button.TonalButton"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginEnd="6dp"
+                                android:text="📷 Before Photo"
+                                android:textSize="12sp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btn_toggle_after_photo"
+                                style="@style/Widget.Material3.Button.TonalButton"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="6dp"
+                                android:text="📷 After Repair"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <!-- Extra Material Cost Input -->
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/til_material_cost"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:hint="Extra Parts / Material Cost (₹) (Optional)"
+                            app:startIconDrawable="@drawable/ic_currency_rupee">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/et_material_cost"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="numberDecimal"
+                                android:text="0" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <!-- Submit Work for Employer Review & Payment Release -->
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:text="Finished with the work? Submit proof for employer approval:"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="13sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_submit_work_approval"
+                            android:layout_width="match_parent"
+                            android:layout_height="52dp"
+                            android:layout_marginTop="8dp"
+                            android:text="Submit Work &amp; Request Payment"
+                            android:textSize="14sp"
+                            app:icon="@drawable/ic_check_circle"
+                            app:cornerRadius="10dp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="The employer will review the proof of work and release payment directly to your wallet."
+                            android:textColor="@color/text_tertiary"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <!-- Step 3: Completed Banner & Rate Button -->
+                    <LinearLayout
+                        android:id="@+id/layout_lifecycle_completed"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/tv_completed_payout_details"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/badge_background"
+                            android:backgroundTint="@color/status_completed_bg"
+                            android:padding="12dp"
+                            android:textColor="@color/status_completed"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            android:text="✓ Job Verified &amp; Completed! Payout has been released." />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_worker_rate_employer"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:layout_marginTop="10dp"
+                            android:text="Rate Employer ★" />
+                    </LinearLayout>
+
+                </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Employer Details Card -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="18dp"
                 android:text="@string/employer_details_label"
                 android:textColor="@color/text_primary"
                 android:textSize="15sp"
@@ -312,7 +615,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="18dp"
                 android:text="@string/location_placeholder"
                 android:textColor="@color/text_primary"
                 android:textSize="15sp"
@@ -334,7 +637,6 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                    <!-- Static Map Placeholder Image -->
                     <ImageView
                         android:id="@+id/iv_map_placeholder"
                         android:layout_width="match_parent"

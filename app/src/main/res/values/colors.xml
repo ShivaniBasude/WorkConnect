@@ -5,6 +5,7 @@
     <color name="primary_dark">#004E56</color>
     <color name="primary_light">#83C5BE</color>
     <color name="primary_container">#D4F1F4</color>
+    <color name="accent_teal">#006D77</color>
     <color name="on_primary">#FFFFFF</color>
     <color name="on_primary_container">#002025</color>
 

@@ -25,7 +25,7 @@ public class LoginActivity extends AppCompatActivity {
     private TextInputEditText etIdentifier, etPassword;
     private RadioGroup rgRole;
     private RadioButton rbWorker, rbEmployer;
-    private MaterialButton btnSignIn, btnQuickWorker, btnQuickEmployer;
+    private MaterialButton btnSignIn;
     private TextView tvLinkRegister;
 
     @Override
@@ -46,82 +46,65 @@ public class LoginActivity extends AppCompatActivity {
         rbWorker = findViewById(R.id.rb_login_worker);
         rbEmployer = findViewById(R.id.rb_login_employer);
         btnSignIn = findViewById(R.id.btn_sign_in);
-        btnQuickWorker = findViewById(R.id.btn_quick_worker);
-        btnQuickEmployer = findViewById(R.id.btn_quick_employer);
         tvLinkRegister = findViewById(R.id.tv_link_register);
     }
 
     private void setupListeners() {
-        // Quick worker login
-        btnQuickWorker.setOnClickListener(v -> {
-            etIdentifier.setText("ramesh@example.com");
-            etPassword.setText("pass1234");
-            rbWorker.setChecked(true);
-            performLogin("WORKER");
-        });
-
-        // Quick employer login
-        btnQuickEmployer.setOnClickListener(v -> {
-            etIdentifier.setText("ananya@example.com");
-            etPassword.setText("pass1234");
-            rbEmployer.setChecked(true);
-            performLogin("EMPLOYER");
-        });
-
-        // Sign In button
+        // Sign In button with strict credential verification
         btnSignIn.setOnClickListener(v -> {
             String identifier = etIdentifier.getText() != null ? etIdentifier.getText().toString().trim() : "";
             String password = etPassword.getText() != null ? etPassword.getText().toString().trim() : "";
 
+            tilIdentifier.setError(null);
+            tilPassword.setError(null);
+
             if (identifier.isEmpty()) {
-                tilIdentifier.setError("Please enter your email or phone");
+                tilIdentifier.setError("Please enter your registered email or phone");
                 return;
-            } else {
-                tilIdentifier.setError(null);
             }
 
             if (password.isEmpty()) {
                 tilPassword.setError("Please enter your password");
                 return;
-            } else {
-                tilPassword.setError(null);
             }
 
             String selectedRole = rbEmployer.isChecked() ? "EMPLOYER" : "WORKER";
-            performLogin(selectedRole);
+            MockData.AuthResult result = MockData.authenticateUser(identifier, password, selectedRole);
+
+            if (result.status == MockData.AuthStatus.SUCCESS) {
+                User user = result.user;
+                SessionManager.getInstance(this).createLoginSession(
+                        user.getToken(),
+                        user.getRole(),
+                        user.getId(),
+                        user.getName(),
+                        user.getEmail(),
+                        user.getPhone()
+                );
+
+                Toast.makeText(this, "Welcome " + user.getName(), Toast.LENGTH_SHORT).show();
+
+                Intent intent;
+                if (user.isEmployer()) {
+                    intent = new Intent(this, EmployerMainActivity.class);
+                } else {
+                    intent = new Intent(this, WorkerMainActivity.class);
+                }
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+                finish();
+            } else if (result.status == MockData.AuthStatus.WRONG_PASSWORD) {
+                tilPassword.setError(result.message);
+            } else if (result.status == MockData.AuthStatus.ROLE_MISMATCH) {
+                Toast.makeText(this, result.message, Toast.LENGTH_LONG).show();
+            } else {
+                tilIdentifier.setError(result.message);
+            }
         });
 
         // Register link
         tvLinkRegister.setOnClickListener(v -> {
             startActivity(new Intent(this, RegisterActivity.class));
         });
-    }
-
-    private void performLogin(String role) {
-        // TODO: Replace with Retrofit call: ApiClient.getApiService(this).login(...)
-        User user = "EMPLOYER".equalsIgnoreCase(role)
-                ? MockData.getMockEmployerUser()
-                : MockData.getMockWorkerUser();
-
-        // Save session in SharedPreferences
-        SessionManager.getInstance(this).createLoginSession(
-                user.getToken(),
-                user.getRole(),
-                user.getId(),
-                user.getName(),
-                user.getEmail()
-        );
-
-        Toast.makeText(this, "Welcome " + user.getName() + " (" + user.getRole() + ")", Toast.LENGTH_SHORT).show();
-
-        Intent intent;
-        if (user.isEmployer()) {
-            intent = new Intent(this, EmployerMainActivity.class);
-        } else {
-            intent = new Intent(this, WorkerMainActivity.class);
-        }
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(intent);
-        finish();
     }
 }

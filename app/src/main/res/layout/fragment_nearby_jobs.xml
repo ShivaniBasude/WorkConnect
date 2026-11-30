@@ -7,50 +7,105 @@
     android:orientation="vertical"
     android:background="@color/background">
 
-    <!-- Search Input -->
-    <com.google.android.material.card.MaterialCardView
+    <!-- Top View Toggle & Search Row -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginTop="12dp"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="1dp"
-        app:strokeWidth="1dp"
-        app:strokeColor="@color/divider"
-        app:cardBackgroundColor="@color/surface">
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="12dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp">
+        <!-- Search Bar -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="1dp"
+            app:strokeWidth="1dp"
+            app:strokeColor="@color/divider"
+            app:cardBackgroundColor="@color/surface">
 
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:contentDescription="@null"
-                app:tint="@color/text_secondary"
-                android:src="@drawable/ic_search" />
-
-            <EditText
-                android:id="@+id/et_search_jobs"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_marginStart="10dp"
-                android:background="@null"
-                android:hint="@string/search_hint"
-                android:inputType="text"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_tertiary"
-                android:textSize="14sp" />
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp">
 
-    <!-- Filter Chips Horizontal Scroll -->
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:contentDescription="@null"
+                    app:tint="@color/text_secondary"
+                    android:src="@drawable/ic_search" />
+
+                <EditText
+                    android:id="@+id/et_search_jobs"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:background="@null"
+                    android:hint="@string/search_hint"
+                    android:inputType="text"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_tertiary"
+                    android:textSize="13sp" />
+
+                <ImageView
+                    android:id="@+id/btn_clear_search"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:padding="2dp"
+                    android:contentDescription="Clear Search"
+                    android:src="@drawable/ic_close"
+                    app:tint="@color/text_secondary"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- View Mode Toggle (List vs Radar Map) -->
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/toggle_group_view_mode"
+            android:layout_width="wrap_content"
+            android:layout_height="46dp"
+            app:singleSelection="true"
+            app:selectionRequired="true"
+            app:checkedButton="@id/btn_toggle_list">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_toggle_list"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="48dp"
+                android:layout_height="46dp"
+                android:padding="0dp"
+                app:icon="@drawable/ic_list"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                android:contentDescription="List View" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_toggle_map"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="48dp"
+                android:layout_height="46dp"
+                android:padding="0dp"
+                app:icon="@drawable/ic_radar"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                android:contentDescription="Radar Map View" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+
+    </LinearLayout>
+
+    <!-- Filter Chips Horizontal Scroll (Only active in List View) -->
     <HorizontalScrollView
+        android:id="@+id/scroll_filter_chips"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:scrollbars="none"
@@ -110,61 +165,383 @@
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
 
-    <!-- Loading Indicator -->
-    <ProgressBar
-        android:id="@+id/pb_nearby_jobs"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:layout_marginTop="20dp"
-        android:visibility="gone" />
-
-    <!-- Jobs RecyclerView -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rv_nearby_jobs"
+    <!-- Main Content Frame (List / Shimmer / Radar) -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:paddingTop="4dp"
-        android:paddingBottom="16dp"
-        tools:listitem="@layout/item_job_card" />
+        android:layout_weight="1">
 
-    <!-- Empty State -->
-    <LinearLayout
-        android:id="@+id/layout_empty_state"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="32dp"
-        android:visibility="gone">
+        <!-- ========================================== -->
+        <!-- 1. Skeleton Shimmer Container              -->
+        <!-- ========================================== -->
+        <LinearLayout
+            android:id="@+id/layout_shimmer_container"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone">
 
-        <ImageView
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:contentDescription="@null"
-            app:tint="@color/text_tertiary"
-            android:src="@drawable/ic_work" />
+            <include layout="@layout/layout_job_skeleton" />
+            <include layout="@layout/layout_job_skeleton" />
+            <include layout="@layout/layout_job_skeleton" />
+        </LinearLayout>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/no_jobs_found"
-            android:textColor="@color/text_secondary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+        <!-- ========================================== -->
+        <!-- 2. SwipeRefresh Layout with RecyclerView   -->
+        <!-- ========================================== -->
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/swipe_refresh_nearby_jobs"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Try changing your search or selected skill category"
-            android:textColor="@color/text_tertiary"
-            android:textSize="13sp"
-            android:gravity="center" />
-    </LinearLayout>
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <!-- Jobs RecyclerView -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rv_nearby_jobs"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="16dp"
+                    tools:listitem="@layout/item_job_card" />
+
+                <!-- Empty State -->
+                <LinearLayout
+                    android:id="@+id/layout_empty_state"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="32dp"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:contentDescription="@null"
+                        app:tint="@color/text_tertiary"
+                        android:src="@drawable/ic_work" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="@string/no_jobs_found"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Try changing your search or selected skill category"
+                        android:textColor="@color/text_tertiary"
+                        android:textSize="13sp"
+                        android:gravity="center" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_reset_filters"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="Clear Filters"
+                        app:icon="@drawable/ic_close" />
+                </LinearLayout>
+            </FrameLayout>
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+        <!-- ========================================== -->
+        <!-- 3. Interactive Radar Map View              -->
+        <!-- ========================================== -->
+        <FrameLayout
+            android:id="@+id/layout_radar_map_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            android:background="@color/surface">
+
+            <!-- Radar Background Circles and Grid -->
+            <RelativeLayout
+                android:id="@+id/container_radar_canvas"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <!-- Concentric Range Circle 5km -->
+                <View
+                    android:layout_width="320dp"
+                    android:layout_height="320dp"
+                    android:layout_centerInParent="true"
+                    android:background="@drawable/badge_background"
+                    android:backgroundTint="#F0F7F7" />
+
+                <!-- Concentric Range Circle 3km -->
+                <View
+                    android:layout_width="220dp"
+                    android:layout_height="220dp"
+                    android:layout_centerInParent="true"
+                    android:background="@drawable/badge_background"
+                    android:backgroundTint="#E1F2F3" />
+
+                <!-- Concentric Range Circle 1km -->
+                <View
+                    android:layout_width="120dp"
+                    android:layout_height="120dp"
+                    android:layout_centerInParent="true"
+                    android:background="@drawable/badge_background"
+                    android:backgroundTint="@color/primary_container" />
+
+                <!-- Center: Worker Location (You) -->
+                <LinearLayout
+                    android:id="@+id/pin_worker_center"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerInParent="true"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:background="@drawable/badge_background"
+                        android:backgroundTint="@color/primary"
+                        android:padding="6dp"
+                        android:src="@drawable/ic_person"
+                        app:tint="@color/white" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:background="@drawable/badge_background"
+                        android:backgroundTint="@color/primary"
+                        android:paddingHorizontal="6dp"
+                        android:paddingVertical="1dp"
+                        android:text="You (12.93° N)"
+                        android:textColor="@color/white"
+                        android:textSize="9sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Range Tag Top: 5 km -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentTop="true"
+                    android:layout_centerHorizontal="true"
+                    android:layout_marginTop="16dp"
+                    android:text="📡 Radar Radius: 5.0 km • Koramangala Area"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <!-- Job Pin 1: Electrician (1.2 km away, North-East) -->
+                <TextView
+                    android:id="@+id/radar_pin_job1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerInParent="true"
+                    android:translationX="70dp"
+                    android:translationY="-65dp"
+                    android:background="@drawable/bg_radar_pin"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="5dp"
+                    android:elevation="4dp"
+                    android:text="⚡ ₹650 • 1.2km"
+                    android:textColor="@color/primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <!-- Job Pin 2: Plumber (2.5 km away, North-West) -->
+                <TextView
+                    android:id="@+id/radar_pin_job2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerInParent="true"
+                    android:translationX="-95dp"
+                    android:translationY="-90dp"
+                    android:background="@drawable/bg_radar_pin"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="5dp"
+                    android:elevation="4dp"
+                    android:text="🔧 ₹800 • 2.5km"
+                    android:textColor="@color/primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <!-- Job Pin 3: Driver (3.8 km away, South-East) -->
+                <TextView
+                    android:id="@+id/radar_pin_job3"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerInParent="true"
+                    android:translationX="110dp"
+                    android:translationY="95dp"
+                    android:background="@drawable/bg_radar_pin"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="5dp"
+                    android:elevation="4dp"
+                    android:text="🚗 ₹2500 • 3.8km"
+                    android:textColor="@color/primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <!-- Job Pin 4: AC Technician (4.1 km away, South-West) -->
+                <TextView
+                    android:id="@+id/radar_pin_job4"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerInParent="true"
+                    android:translationX="-100dp"
+                    android:translationY="105dp"
+                    android:background="@drawable/bg_radar_pin"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="5dp"
+                    android:elevation="4dp"
+                    android:text="❄️ ₹1200 • 4.1km"
+                    android:textColor="@color/primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <!-- Helper Hint -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentBottom="true"
+                    android:layout_centerHorizontal="true"
+                    android:layout_marginBottom="16dp"
+                    android:text="Tap any pin on the radar to preview gig details"
+                    android:textColor="@color/text_tertiary"
+                    android:textSize="11sp" />
+
+            </RelativeLayout>
+
+            <!-- Floating Job Preview Card (Pops up when a pin is tapped) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_radar_job_preview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
+                android:layout_margin="16dp"
+                android:visibility="gone"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="6dp"
+                app:strokeWidth="1.5dp"
+                app:strokeColor="@color/primary"
+                app:cardBackgroundColor="@color/surface"
+                tools:visibility="visible">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <!-- Top Row: Skill, AI Badge, Close -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:id="@+id/tv_radar_skill"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/badge_background"
+                            android:backgroundTint="@color/primary_container"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="3dp"
+                            android:textColor="@color/primary"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            tools:text="Electrician" />
+
+                        <TextView
+                            android:id="@+id/tv_radar_ai_badge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/badge_background"
+                            android:backgroundTint="@color/accent_orange_container"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="3dp"
+                            android:textColor="@color/accent_orange"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            tools:text="✦ 98% AI Match" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <ImageView
+                            android:id="@+id/btn_close_radar_preview"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:padding="4dp"
+                            android:src="@drawable/ic_close"
+                            app:tint="@color/text_secondary"
+                            android:contentDescription="Close Preview" />
+                    </LinearLayout>
+
+                    <!-- Title -->
+                    <TextView
+                        android:id="@+id/tv_radar_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textColor="@color/text_primary"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        tools:text="Fix Ceiling Fan &amp; Switchboard Wiring" />
+
+                    <!-- Meta Row: Budget & Distance -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tv_radar_budget"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/primary"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            tools:text="₹650" />
+
+                        <TextView
+                            android:id="@+id/tv_radar_distance"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="13sp"
+                            tools:text="📍 1.2 km away" />
+                    </LinearLayout>
+
+                    <!-- Action Button -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_view_radar_job"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="10dp"
+                        android:text="View Full Job Details →"
+                        android:textSize="13sp"
+                        app:cornerRadius="10dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+        </FrameLayout>
+
+    </FrameLayout>
 
 </LinearLayout>

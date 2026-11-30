@@ -85,6 +85,7 @@ public class JobViewModel extends ViewModel {
             currentJob.setValue(updated);
             actionMessage.setValue("Applied successfully!");
             loadNearbyJobs();
+            loadMyWorkerJobs();
         }
         isLoading.setValue(false);
     }
@@ -102,6 +103,61 @@ public class JobViewModel extends ViewModel {
         // TODO: Replace with ApiClient.getApiService(context).getApplicants(jobId)
         applicants.setValue(MockData.getApplicantsForJob(jobId));
         isLoading.setValue(false);
+    }
+
+    public void hireApplicant(String jobId, String applicantId) {
+        isLoading.setValue(true);
+        boolean success = MockData.hireApplicant(jobId, applicantId);
+        if (success) {
+            actionMessage.setValue("Worker hired successfully!");
+            loadApplicants(jobId);
+            loadJobDetails(jobId);
+            loadEmployerJobs();
+        }
+        isLoading.setValue(false);
+    }
+
+    public boolean verifyAndStartJob(String jobId, String otp) {
+        boolean success = MockData.verifyAndStartJob(jobId, otp);
+        if (success) {
+            actionMessage.setValue("Start OTP verified! Job status is now IN_PROGRESS.");
+            loadJobDetails(jobId);
+            loadMyWorkerJobs();
+            return true;
+        } else {
+            actionMessage.setValue("Invalid Start OTP. Please ask employer for the 4-digit code.");
+            return false;
+        }
+    }
+
+    public void submitProofAndCost(String jobId, double materialCost) {
+        Job job = MockData.getJobById(jobId);
+        if (job != null) {
+            job.setMaterialCost(materialCost);
+            job.setAfterPhotoUploaded(true);
+            actionMessage.setValue("Proof of work submitted! Waiting for employer approval.");
+            loadJobDetails(jobId);
+            loadMyWorkerJobs();
+        }
+    }
+
+    public boolean verifyAndCompleteJob(String jobId, String otp, double materialCost) {
+        boolean success = MockData.verifyAndCompleteJob(jobId, otp, materialCost);
+        if (success) {
+            actionMessage.setValue("Work approved & verified! Payment has been released.");
+            loadJobDetails(jobId);
+            loadMyWorkerJobs();
+            loadEmployerJobs();
+            return true;
+        } else {
+            actionMessage.setValue("Could not complete job.");
+            return false;
+        }
+    }
+
+    public void toggleProofPhoto(String jobId, boolean isBefore) {
+        MockData.toggleProofPhoto(jobId, isBefore);
+        loadJobDetails(jobId);
     }
 
     public void loadNotifications() {

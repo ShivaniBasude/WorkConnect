@@ -43,6 +43,22 @@
                 android:textStyle="bold"
                 tools:text="Electrician" />
 
+            <TextView
+                android:id="@+id/tv_job_ai_match"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/badge_background"
+                android:backgroundTint="#EDE7F6"
+                android:textColor="#512DA8"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                tools:text="✦ 98% AI Match" />
+
             <View
                 android:layout_width="0dp"
                 android:layout_height="1dp"

@@ -107,7 +107,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="textEmailAddress"
-                android:text="ramesh@example.com" />
+                android:text="" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <!-- Password Input -->
@@ -125,7 +125,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="textPassword"
-                android:text="password123" />
+                android:text="" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <!-- Sign In Button -->

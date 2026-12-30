@@ -1,5 +1,6 @@
 package com.workconnect.app.ui.employer;
 
+import android.Manifest;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.os.Bundle;
@@ -10,6 +11,8 @@ import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -22,6 +25,7 @@ import com.workconnect.app.R;
 import com.workconnect.app.data.SessionManager;
 import com.workconnect.app.model.Job;
 import com.workconnect.app.model.JobStatus;
+import com.workconnect.app.util.LocationHelper;
 import com.workconnect.app.viewmodel.JobViewModel;
 
 import java.util.Calendar;
@@ -35,6 +39,19 @@ public class PostJobFragment extends Fragment {
     private MaterialButton btnPickLocation, btnSubmitPostJob;
 
     private JobViewModel jobViewModel;
+    private double pickedLatitude = 12.9716;
+    private double pickedLongitude = 77.5946;
+
+    private final ActivityResultLauncher<String[]> locationPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
+                Boolean fine = result.get(Manifest.permission.ACCESS_FINE_LOCATION);
+                Boolean coarse = result.get(Manifest.permission.ACCESS_COARSE_LOCATION);
+                if (Boolean.TRUE.equals(fine) || Boolean.TRUE.equals(coarse)) {
+                    fetchLiveJobLocation();
+                } else if (isAdded()) {
+                    Toast.makeText(requireContext(), "Location permission denied. Please enter address manually.", Toast.LENGTH_SHORT).show();
+                }
+            });
 
     private static final String[] AVAILABLE_SKILLS = new String[]{
             "Electrician", "Plumber", "Driver", "Carpenter", "AC Technician", "Painter", "Appliance Repair"
@@ -117,8 +134,14 @@ public class PostJobFragment extends Fragment {
 
     private void setupListeners() {
         btnPickLocation.setOnClickListener(v -> {
-            etLocation.setText("Indiranagar 100ft Road, Bengaluru");
-            Toast.makeText(requireContext(), "Location picked from map/GPS", Toast.LENGTH_SHORT).show();
+            if (LocationHelper.hasLocationPermission(requireContext())) {
+                fetchLiveJobLocation();
+            } else {
+                locationPermissionLauncher.launch(new String[]{
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                });
+            }
         });
 
         btnSubmitPostJob.setOnClickListener(v -> {
@@ -176,8 +199,8 @@ public class PostJobFragment extends Fragment {
                     employerName,
                     4.9f,
                     location,
-                    12.9716,
-                    77.5946,
+                    pickedLatitude,
+                    pickedLongitude,
                     false
             );
 
@@ -189,6 +212,32 @@ public class PostJobFragment extends Fragment {
             etTitle.setText("");
             etDesc.setText("");
             etBudget.setText("");
+        });
+    }
+
+    private void fetchLiveJobLocation() {
+        if (!isAdded()) return;
+        btnPickLocation.setEnabled(false);
+        btnPickLocation.setText("Locating...");
+        LocationHelper.fetchCurrentLocation(requireContext(), new LocationHelper.LocationCallback() {
+            @Override
+            public void onLocationResult(double latitude, double longitude, String resolvedAddress) {
+                if (!isAdded()) return;
+                btnPickLocation.setEnabled(true);
+                btnPickLocation.setText(R.string.pick_location);
+                pickedLatitude = latitude;
+                pickedLongitude = longitude;
+                etLocation.setText(resolvedAddress);
+                Toast.makeText(requireContext(), "Detected GPS location: " + resolvedAddress, Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onLocationError(String errorMessage) {
+                if (!isAdded()) return;
+                btnPickLocation.setEnabled(true);
+                btnPickLocation.setText(R.string.pick_location);
+                Toast.makeText(requireContext(), errorMessage, Toast.LENGTH_LONG).show();
+            }
         });
     }
 }

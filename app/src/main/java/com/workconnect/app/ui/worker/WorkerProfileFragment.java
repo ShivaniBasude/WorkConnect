@@ -1,5 +1,6 @@
 package com.workconnect.app.ui.worker;
 
+import android.Manifest;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -9,6 +10,8 @@ import android.widget.RatingBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -25,6 +28,7 @@ import com.workconnect.app.R;
 import com.workconnect.app.data.SessionManager;
 import com.workconnect.app.model.WorkerProfile;
 import com.workconnect.app.ui.auth.LoginActivity;
+import com.workconnect.app.util.LocationHelper;
 import com.workconnect.app.viewmodel.ProfileViewModel;
 
 import java.util.ArrayList;
@@ -60,6 +64,18 @@ public class WorkerProfileFragment extends Fragment {
     private ProfileViewModel profileViewModel;
     private WorkerProfile currentProfile;
     private boolean isEditMode = false;
+    private String lastDetectedAddress = "Koramangala, Bengaluru";
+
+    private final ActivityResultLauncher<String[]> locationPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
+                Boolean fine = result.get(Manifest.permission.ACCESS_FINE_LOCATION);
+                Boolean coarse = result.get(Manifest.permission.ACCESS_COARSE_LOCATION);
+                if (Boolean.TRUE.equals(fine) || Boolean.TRUE.equals(coarse)) {
+                    fetchLiveLocation();
+                } else if (isAdded()) {
+                    Toast.makeText(requireContext(), "Location permission denied. Cannot detect live GPS.", Toast.LENGTH_SHORT).show();
+                }
+            });
 
     @Nullable
     @Override
@@ -173,9 +189,10 @@ public class WorkerProfileFragment extends Fragment {
         }
         if (tvViewLocation != null) {
             tvViewLocation.setText(String.format(Locale.getDefault(),
-                    "GPS: %.4f° N, %.4f° E (Koramangala, Bengaluru)",
+                    "GPS: %.4f° N, %.4f° E (%s)",
                     profile.getLatitude() != 0 ? profile.getLatitude() : 12.9352,
-                    profile.getLongitude() != 0 ? profile.getLongitude() : 77.6245));
+                    profile.getLongitude() != 0 ? profile.getLongitude() : 77.6245,
+                    lastDetectedAddress));
         }
 
         // View Mode Skills (Populate clean read-only chips)
@@ -208,8 +225,8 @@ public class WorkerProfileFragment extends Fragment {
 
         if (profile.getLatitude() != 0 && profile.getLongitude() != 0) {
             tvLocationCoords.setText(String.format(Locale.getDefault(),
-                    "GPS: %.4f° N, %.4f° E (Koramangala, Bengaluru)",
-                    profile.getLatitude(), profile.getLongitude()));
+                    "GPS: %.4f° N, %.4f° E (%s)",
+                    profile.getLatitude(), profile.getLongitude(), lastDetectedAddress));
         }
 
         // Edit Mode Skill chips selection
@@ -242,12 +259,14 @@ public class WorkerProfileFragment extends Fragment {
         }
 
         btnUseLocation.setOnClickListener(v -> {
-            // Mock Location fetch
-            double mockLat = 12.9352;
-            double mockLng = 77.6245;
-            tvLocationCoords.setText(String.format(Locale.getDefault(),
-                    "GPS: %.4f° N, %.4f° E (Detected via GPS)", mockLat, mockLng));
-            Toast.makeText(requireContext(), "Location updated: Koramangala", Toast.LENGTH_SHORT).show();
+            if (LocationHelper.hasLocationPermission(requireContext())) {
+                fetchLiveLocation();
+            } else {
+                locationPermissionLauncher.launch(new String[]{
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                });
+            }
         });
 
         btnSaveProfile.setOnClickListener(v -> {
@@ -283,6 +302,42 @@ public class WorkerProfileFragment extends Fragment {
             Intent intent = new Intent(requireContext(), LoginActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
+        });
+    }
+
+    private void fetchLiveLocation() {
+        if (!isAdded()) return;
+        btnUseLocation.setEnabled(false);
+        btnUseLocation.setText("Detecting...");
+        LocationHelper.fetchCurrentLocation(requireContext(), new LocationHelper.LocationCallback() {
+            @Override
+            public void onLocationResult(double latitude, double longitude, String resolvedAddress) {
+                if (!isAdded()) return;
+                btnUseLocation.setEnabled(true);
+                btnUseLocation.setText(R.string.use_my_location);
+                lastDetectedAddress = resolvedAddress;
+
+                if (currentProfile != null) {
+                    currentProfile.setLatitude(latitude);
+                    currentProfile.setLongitude(longitude);
+                }
+
+                String formatted = String.format(Locale.getDefault(),
+                        "GPS: %.4f° N, %.4f° E (%s)", latitude, longitude, resolvedAddress);
+                tvLocationCoords.setText(formatted);
+                if (tvViewLocation != null) {
+                    tvViewLocation.setText(formatted);
+                }
+                Toast.makeText(requireContext(), "Live GPS updated: " + resolvedAddress, Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onLocationError(String errorMessage) {
+                if (!isAdded()) return;
+                btnUseLocation.setEnabled(true);
+                btnUseLocation.setText(R.string.use_my_location);
+                Toast.makeText(requireContext(), errorMessage, Toast.LENGTH_LONG).show();
+            }
         });
     }
 }

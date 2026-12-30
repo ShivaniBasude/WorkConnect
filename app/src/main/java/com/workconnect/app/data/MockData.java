@@ -396,11 +396,18 @@ public class MockData {
         // Generate new random OTPs for newly posted job
         job.regenerateOtps();
 
-        // Calculate AI score dynamically for new job
+        // Calculate real distance from worker and AI score dynamically for new job
         if (currentWorkerProfile != null) {
+            if (job.getLatitude() != 0 && job.getLongitude() != 0
+                    && currentWorkerProfile.getLatitude() != 0 && currentWorkerProfile.getLongitude() != 0) {
+                double realDist = com.workconnect.app.util.LocationHelper.calculateDistanceKm(
+                        currentWorkerProfile.getLatitude(), currentWorkerProfile.getLongitude(),
+                        job.getLatitude(), job.getLongitude());
+                job.setDistanceKm(realDist);
+            }
             int score = SmartMatchingEngine.calculateJobMatchScore(currentWorkerProfile, job);
             job.setAiMatchScore(score);
-            job.setAiMatchReason("AI Match " + score + "% • Newly posted in your area");
+            job.setAiMatchReason("AI Match " + score + "% • " + String.format(java.util.Locale.getDefault(), "%.1f km away", job.getDistanceKm()));
         }
         jobs.add(0, job);
         if (dbHelper != null) {
@@ -414,6 +421,21 @@ public class MockData {
 
     public static void updateWorkerProfile(WorkerProfile updated) {
         currentWorkerProfile = updated;
+        if (updated != null && updated.getLatitude() != 0 && updated.getLongitude() != 0) {
+            for (Job j : jobs) {
+                if (j.getLatitude() != 0 && j.getLongitude() != 0) {
+                    double realDist = com.workconnect.app.util.LocationHelper.calculateDistanceKm(
+                            updated.getLatitude(), updated.getLongitude(),
+                            j.getLatitude(), j.getLongitude());
+                    j.setDistanceKm(realDist);
+                    int score = SmartMatchingEngine.calculateJobMatchScore(updated, j);
+                    j.setAiMatchScore(score);
+                    if (dbHelper != null) {
+                        dbHelper.insertJob(j);
+                    }
+                }
+            }
+        }
     }
 
     public static List<Applicant> getApplicantsForJob(String jobId) {

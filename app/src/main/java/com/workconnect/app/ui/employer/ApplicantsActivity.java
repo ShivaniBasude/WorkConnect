@@ -33,7 +33,7 @@ public class ApplicantsActivity extends AppCompatActivity {
     private MaterialToolbar toolbar;
     private TextView tvJobSkill, tvJobStatus, tvJobTitle, tvBudgetInfo;
     private View layoutEmployerOtps;
-    private TextView tvEmployerStartOtp;
+    private TextView tvEmployerStartOtp, tvEmployerExtraCost;
     private MaterialButton btnEmployerCompleteJob, btnEmployerRegenerateOtp;
     private RecyclerView rvApplicants;
     private ProgressBar progressBar;
@@ -69,6 +69,7 @@ public class ApplicantsActivity extends AppCompatActivity {
         tvBudgetInfo = findViewById(R.id.tv_applicants_budget_info);
         layoutEmployerOtps = findViewById(R.id.layout_employer_otps);
         tvEmployerStartOtp = findViewById(R.id.tv_employer_start_otp);
+        tvEmployerExtraCost = findViewById(R.id.tv_employer_extra_cost);
         btnEmployerRegenerateOtp = findViewById(R.id.btn_employer_regenerate_otp);
         btnEmployerCompleteJob = findViewById(R.id.btn_employer_complete_job);
         rvApplicants = findViewById(R.id.rv_applicants);
@@ -81,6 +82,7 @@ public class ApplicantsActivity extends AppCompatActivity {
             btnEmployerRegenerateOtp.setOnClickListener(v -> {
                 if (currentJob == null) return;
                 currentJob.regenerateOtps();
+                com.workconnect.app.data.MockData.persistJob(currentJob);
                 bindJobHeader(currentJob);
                 Toast.makeText(this, "New verification OTP generated: " + currentJob.getStartOtp(), Toast.LENGTH_SHORT).show();
             });
@@ -171,6 +173,16 @@ public class ApplicantsActivity extends AppCompatActivity {
         if (status == JobStatus.ASSIGNED || status == JobStatus.IN_PROGRESS) {
             layoutEmployerOtps.setVisibility(View.VISIBLE);
             tvEmployerStartOtp.setText(String.format("🔑 Start Work OTP: %s (Share with worker upon arrival)", job.getStartOtp()));
+            if (tvEmployerExtraCost != null) {
+                if (job.getMaterialCost() > 0) {
+                    tvEmployerExtraCost.setVisibility(View.VISIBLE);
+                    tvEmployerExtraCost.setText(String.format(Locale.getDefault(),
+                            "💰 Additional Material Cost Requested: ₹%.0f (Total Payout: ₹%.0f)",
+                            job.getMaterialCost(), job.getTotalAmount()));
+                } else {
+                    tvEmployerExtraCost.setVisibility(View.GONE);
+                }
+            }
         } else {
             layoutEmployerOtps.setVisibility(View.GONE);
         }

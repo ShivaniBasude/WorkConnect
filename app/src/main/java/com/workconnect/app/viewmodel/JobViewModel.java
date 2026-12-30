@@ -61,10 +61,33 @@ public class JobViewModel extends ViewModel {
         isLoading.setValue(false);
     }
 
+    private String currentEmployerFilterId = null;
+
+    public void setEmployerFilterId(String employerId) {
+        this.currentEmployerFilterId = employerId;
+    }
+
     public void loadEmployerJobs() {
+        loadEmployerJobs(currentEmployerFilterId);
+    }
+
+    // Load jobs posted by the currently logged‑in employer (if employerId provided), otherwise all jobs
+    public void loadEmployerJobs(String employerId) {
+        this.currentEmployerFilterId = employerId;
         isLoading.setValue(true);
         // TODO: Replace with ApiClient.getApiService(context).getEmployerJobs()
-        myJobs.setValue(MockData.getEmployerJobs());
+        List<Job> all = MockData.getEmployerJobs();
+        if (employerId != null && !employerId.trim().isEmpty()) {
+            List<Job> filtered = new java.util.ArrayList<>();
+            for (Job j : all) {
+                if (employerId.equalsIgnoreCase(j.getEmployerId())) {
+                    filtered.add(j);
+                }
+            }
+            myJobs.setValue(filtered);
+        } else {
+            myJobs.setValue(all);
+        }
         isLoading.setValue(false);
     }
 
@@ -133,9 +156,8 @@ public class JobViewModel extends ViewModel {
     public void submitProofAndCost(String jobId, double materialCost) {
         Job job = MockData.getJobById(jobId);
         if (job != null) {
-            job.setMaterialCost(materialCost);
-            job.setAfterPhotoUploaded(true);
-            actionMessage.setValue("Proof of work submitted! Waiting for employer approval.");
+            MockData.submitProofAndCost(jobId, materialCost);
+            actionMessage.setValue("Completion & extra material cost submitted! Waiting for employer approval.");
             loadJobDetails(jobId);
             loadMyWorkerJobs();
         }
@@ -153,11 +175,6 @@ public class JobViewModel extends ViewModel {
             actionMessage.setValue("Could not complete job.");
             return false;
         }
-    }
-
-    public void toggleProofPhoto(String jobId, boolean isBefore) {
-        MockData.toggleProofPhoto(jobId, isBefore);
-        loadJobDetails(jobId);
     }
 
     public void loadNotifications() {

@@ -125,9 +125,20 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Once worker completes the job and uploads proof, review the work and release payment below."
+                    android:text="Once the worker completes the job, review the work and any additional material cost below before releasing payment."
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tv_employer_extra_cost"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/status_in_progress"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    tools:text="💰 Additional Material Cost Requested: ₹150 (Total: ₹800)" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_employer_regenerate_otp"

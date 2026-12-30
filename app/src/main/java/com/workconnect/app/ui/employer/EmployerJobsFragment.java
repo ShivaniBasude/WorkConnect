@@ -18,6 +18,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
 import com.workconnect.app.R;
+import com.workconnect.app.data.SessionManager;
 import com.workconnect.app.model.Job;
 import com.workconnect.app.model.JobStatus;
 import com.workconnect.app.ui.worker.JobAdapter;
@@ -76,7 +77,8 @@ public class EmployerJobsFragment extends Fragment {
         if (swipeRefresh != null) {
             swipeRefresh.setColorSchemeResources(R.color.primary, R.color.accent_teal);
             swipeRefresh.setOnRefreshListener(() -> {
-                jobViewModel.loadEmployerJobs();
+                String employerId = SessionManager.getInstance(requireContext()).getUserId();
+                jobViewModel.loadEmployerJobs(employerId);
                 swipeRefresh.postDelayed(() -> {
                     if (swipeRefresh != null) swipeRefresh.setRefreshing(false);
                 }, 400);
@@ -89,14 +91,23 @@ public class EmployerJobsFragment extends Fragment {
             if (swipeRefresh != null) swipeRefresh.setRefreshing(false);
         });
 
-        jobViewModel.loadEmployerJobs();
+        // Load only jobs posted by the logged‑in employer
+        String employerId = SessionManager.getInstance(requireContext()).getUserId();
+        jobViewModel.loadEmployerJobs(employerId);
     }
 
     private void updateJobsUi(List<Job> jobs) {
+        String currentEmployerId = SessionManager.getInstance(requireContext()).getUserId();
         List<Job> list = jobs != null ? jobs : new ArrayList<>();
         List<Job> activeJobs = new ArrayList<>();
         int active = 0;
+        int totalForThisEmployer = 0;
         for (Job j : list) {
+            // Guarantee that only this employer's jobs are shown
+            if (currentEmployerId != null && !currentEmployerId.equalsIgnoreCase(j.getEmployerId())) {
+                continue;
+            }
+            totalForThisEmployer++;
             // Completed jobs are removed from the active job list in employer page
             if (j.getStatus() != JobStatus.COMPLETED) {
                 activeJobs.add(j);
@@ -108,7 +119,7 @@ public class EmployerJobsFragment extends Fragment {
         jobAdapter.setJobs(activeJobs);
 
         tvActiveCount.setText(String.valueOf(active));
-        tvTotalCount.setText(String.valueOf(list.size()));
+        tvTotalCount.setText(String.valueOf(totalForThisEmployer));
 
         boolean empty = activeJobs.isEmpty();
         layoutEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
@@ -118,8 +129,9 @@ public class EmployerJobsFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        if (jobViewModel != null) {
-            jobViewModel.loadEmployerJobs();
+        if (jobViewModel != null && getContext() != null) {
+            String employerId = SessionManager.getInstance(requireContext()).getUserId();
+            jobViewModel.loadEmployerJobs(employerId);
         }
     }
 }

@@ -485,7 +485,6 @@ public class MockData {
             if (extraMaterialCost > 0) {
                 job.setMaterialCost(extraMaterialCost);
             }
-            job.setAfterPhotoUploaded(true);
             if (dbHelper != null) {
                 dbHelper.updateJob(job);
             }
@@ -494,17 +493,19 @@ public class MockData {
         return false;
     }
 
-    public static void toggleProofPhoto(String jobId, boolean isBefore) {
+    public static void submitProofAndCost(String jobId, double materialCost) {
         Job job = getJobById(jobId);
         if (job != null) {
-            if (isBefore) {
-                job.setBeforePhotoUploaded(!job.isBeforePhotoUploaded());
-            } else {
-                job.setAfterPhotoUploaded(!job.isAfterPhotoUploaded());
-            }
+            job.setMaterialCost(materialCost);
             if (dbHelper != null) {
                 dbHelper.updateJob(job);
             }
+        }
+    }
+
+    public static void persistJob(Job job) {
+        if (job != null && dbHelper != null) {
+            dbHelper.updateJob(job);
         }
     }
 

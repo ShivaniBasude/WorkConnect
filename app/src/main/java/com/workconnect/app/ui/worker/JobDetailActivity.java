@@ -49,7 +49,7 @@ public class JobDetailActivity extends AppCompatActivity {
     private View layoutLifecycleStart, layoutLifecycleInProgress, layoutLifecycleCompleted;
     private TextInputEditText etStartOtp, etMaterialCost;
     private MaterialButton btnVerifyStartOtp, btnSubmitWorkApproval;
-    private MaterialButton btnToggleBeforePhoto, btnToggleAfterPhoto, btnWorkerRateEmployer;
+    private MaterialButton btnWorkerRateEmployer;
     private TextView tvCompletedPayoutDetails;
 
     private JobViewModel jobViewModel;
@@ -108,8 +108,6 @@ public class JobDetailActivity extends AppCompatActivity {
         etMaterialCost = findViewById(R.id.et_material_cost);
         btnVerifyStartOtp = findViewById(R.id.btn_verify_start_otp);
         btnSubmitWorkApproval = findViewById(R.id.btn_submit_work_approval);
-        btnToggleBeforePhoto = findViewById(R.id.btn_toggle_before_photo);
-        btnToggleAfterPhoto = findViewById(R.id.btn_toggle_after_photo);
         btnWorkerRateEmployer = findViewById(R.id.btn_worker_rate_employer);
         tvCompletedPayoutDetails = findViewById(R.id.tv_completed_payout_details);
 
@@ -207,13 +205,13 @@ public class JobDetailActivity extends AppCompatActivity {
                 ivCelebrationIcon.setColorFilter(ContextCompat.getColor(this, R.color.status_in_progress));
                 tvCelebrationTitle.setText("🎉 Arrival Verified & Work Started!");
                 tvCelebrationTitle.setTextColor(ContextCompat.getColor(this, R.color.status_in_progress));
-                tvCelebrationSubtitle.setText("Start OTP confirmed. You can now capture proof photos & log materials.");
+                tvCelebrationSubtitle.setText("Start OTP confirmed. Log any additional material costs and submit once work is done.");
                 animateCelebrationCard();
             }
 
-            // Update photo buttons
-            btnToggleBeforePhoto.setText(job.isBeforePhotoUploaded() ? "✓ Before Photo (Uploaded)" : "📷 Before Photo (Tap to Add)");
-            btnToggleAfterPhoto.setText(job.isAfterPhotoUploaded() ? "✓ After Photo (Uploaded)" : "📷 After Repair (Tap to Add)");
+            if (job.getMaterialCost() > 0 && etMaterialCost != null) {
+                etMaterialCost.setText(String.format(Locale.getDefault(), "%.0f", job.getMaterialCost()));
+            }
         } else if (status == JobStatus.COMPLETED) {
             layoutLifecycleStart.setVisibility(View.GONE);
             layoutLifecycleInProgress.setVisibility(View.GONE);
@@ -229,7 +227,7 @@ public class JobDetailActivity extends AppCompatActivity {
                 ivCelebrationIcon.setColorFilter(ContextCompat.getColor(this, R.color.status_completed));
                 tvCelebrationTitle.setText("🏆 Gig Successfully Completed!");
                 tvCelebrationTitle.setTextColor(ContextCompat.getColor(this, R.color.status_completed));
-                tvCelebrationSubtitle.setText("Proof of work & completion verified. Total payment released to your UPI wallet.");
+                tvCelebrationSubtitle.setText("Work completion verified. Total payment released to your UPI wallet.");
                 animateCelebrationCard();
             }
 
@@ -274,18 +272,7 @@ public class JobDetailActivity extends AppCompatActivity {
             jobViewModel.verifyAndStartJob(jobId, otp);
         });
 
-        // Step 2: Proof Photos
-        btnToggleBeforePhoto.setOnClickListener(v -> {
-            jobViewModel.toggleProofPhoto(jobId, true);
-            Toast.makeText(this, "Proof photo captured & attached to work log", Toast.LENGTH_SHORT).show();
-        });
-
-        btnToggleAfterPhoto.setOnClickListener(v -> {
-            jobViewModel.toggleProofPhoto(jobId, false);
-            Toast.makeText(this, "After-repair proof photo captured & attached", Toast.LENGTH_SHORT).show();
-        });
-
-        // Step 3: Submit Work for Employer Approval
+        // Step 2: Submit Work & Additional Material Cost for Employer Approval
         if (btnSubmitWorkApproval != null) {
             btnSubmitWorkApproval.setOnClickListener(v -> {
                 String matCostStr = etMaterialCost.getText() != null ? etMaterialCost.getText().toString().trim() : "0";
@@ -295,9 +282,12 @@ public class JobDetailActivity extends AppCompatActivity {
                 } catch (NumberFormatException ignored) {}
 
                 jobViewModel.submitProofAndCost(jobId, matCost);
+                String msg = matCost > 0
+                        ? String.format(Locale.getDefault(), "Your completion request with ₹%.0f additional material cost has been submitted. The employer will inspect the work and release payment.", matCost)
+                        : "Your completion request has been submitted. The employer will inspect the completed work on site and release payment.";
                 new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                        .setTitle("Work Proof Submitted! 📋")
-                        .setMessage("Your before/after proof photos and material costs have been submitted. The employer will inspect the completed work on site and release payment.")
+                        .setTitle("Work Submitted for Approval! 📋")
+                        .setMessage(msg)
                         .setPositiveButton("OK", null)
                         .show();
             });
